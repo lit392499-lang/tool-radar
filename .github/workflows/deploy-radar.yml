@@ -1,0 +1,66 @@
+name: Deploy Tool Radar to GitHub Pages
+
+on:
+  schedule:
+    # 每天北京时间 08:30（UTC 00:30）自动更新一次
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run pre-push secret scan & unit tests
+        run: |
+          python scripts/pre_push_check.py
+          python -m unittest discover -s tests -v
+
+      - name: Fetch data and build static site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 可选：若在仓库 Secrets 中配置了 LLM_API_KEY，可将下方命令改为 python run.py --use-llm
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: python run.py
+
+      - name: Upload Markdown & social drafts artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tool-radar-digests
+          path: output/digests/
+          retention-days: 14
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: output/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

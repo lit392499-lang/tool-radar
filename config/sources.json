@@ -1,0 +1,59 @@
+{
+  "top_n": 8,
+  "lookback_days": 14,
+  "filters": {
+    "min_popularity": 30,
+    "max_popularity": 25000,
+    "exclude_keywords": [
+      "awesome-",
+      "cheatsheet",
+      "interview",
+      "roadmap",
+      "curated list",
+      "database management system"
+    ]
+  },
+  "keywords_boost": {
+    "self-hosted": 18,
+    "automation": 15,
+    "cli": 12,
+    "productivity": 15,
+    "security": 16,
+    "privacy": 15,
+    "docker": 10,
+    "local-first": 16,
+    "workflow": 14,
+    "backup": 12,
+    "monitor": 12,
+    "markdown": 10,
+    "terminal": 10,
+    "open-source": 8
+  },
+  "sources": [
+    {
+      "id": "github_self_hosted",
+      "type": "github_search",
+      "name": "GitHub 自托管实用工具",
+      "enabled": true,
+      "query": "topic:self-hosted stars:100..20000",
+      "sort": "updated",
+      "per_page": 12
+    },
+    {
+      "id": "github_cli_tools",
+      "type": "github_search",
+      "name": "GitHub 命令行效率工具",
+      "enabled": true,
+      "query": "topic:cli topic:productivity stars:80..15000",
+      "sort": "updated",
+      "per_page": 12
+    },
+    {
+      "id": "show_hn",
+      "type": "hackernews_show",
+      "name": "Hacker News Show HN",
+      "enabled": true,
+      "hits_per_page": 15
+    }
+  ]
+}
